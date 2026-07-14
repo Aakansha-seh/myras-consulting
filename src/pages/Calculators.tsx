@@ -37,6 +37,61 @@ export const Calculators: React.FC = () => {
     alert('Calculator URL copied to clipboard!');
   };
 
+  const resetGst = () => {
+    setGstAmount(100000);
+    setGstRate(18);
+    setGstInclusive(false);
+  };
+  const resetEmi = () => {
+    setEmiPrincipal(1000000);
+    setEmiRate(9.5);
+    setEmiTenure(48);
+  };
+  const resetLoan = () => {
+    setLoanPrincipal(2500000);
+    setLoanRate(12.5);
+    setLoanTenure(36);
+    setLoanProcessingFee(2.0);
+  };
+  const resetBreakeven = () => {
+    setBeFixedCosts(250000);
+    setBeVariableCost(120);
+    setBeSellingPrice(200);
+  };
+  const resetProfitMargin = () => {
+    setPmRevenue(1000000);
+    setPmCogs(450000);
+    setPmOpex(300000);
+    setPmInterestTax(50000);
+  };
+  const resetWorkingCapital = () => {
+    setWcCash(120000);
+    setWcReceivables(180000);
+    setWcInventory(150000);
+    setWcOtherAssets(30000);
+    setWcPayables(100000);
+    setWcAccruals(40000);
+    setWcShortDebt(60000);
+    setWcOtherLiab(10000);
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    alert('Results copied to clipboard!');
+  };
+
+  const exportCSV = (filename: string, headers: string[], rows: string[][]) => {
+    const csvContent = "data:text/csv;charset=utf-8," 
+      + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `${filename}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   // 1. GST State
   const [gstAmount, setGstAmount] = useState(100000);
   const [gstRate, setGstRate] = useState(18);
@@ -84,6 +139,9 @@ export const Calculators: React.FC = () => {
     { cash: wcCash, receivables: wcReceivables, inventory: wcInventory, other: wcOtherAssets },
     { payables: wcPayables, accruals: wcAccruals, shortTermDebt: wcShortDebt, other: wcOtherLiab }
   );
+
+  // Validation errors
+  const gstError = gstAmount <= 0 ? 'Amount must be greater than 0' : null;
 
   return (
     <div className="overflow-hidden bg-slate-50">
@@ -216,10 +274,16 @@ export const Calculators: React.FC = () => {
                           type="number"
                           value={gstAmount}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setGstAmount(Number(e.target.value))}
-                          className="pl-7 h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`pl-7 h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            gstError ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-1">Example: ₹1,00,000 for raw service retainers.</p>
+                      {gstError ? (
+                        <p className="text-[10px] text-red-500 font-bold mt-1">{gstError}</p>
+                      ) : (
+                        <p className="text-[10px] text-slate-400 mt-1">Example: ₹1,00,000 for raw service retainers.</p>
+                      )}
                     </div>
 
                     <div className="space-y-2">
@@ -352,6 +416,38 @@ export const Calculators: React.FC = () => {
                         <span className="font-bold text-white">₹{gstResult.sgst.toLocaleString('en-IN')}</span>
                       </div>
                     </div>
+
+                    {/* Actions Panel */}
+                    <div className="flex gap-2.5 pt-4 border-t border-slate-850">
+                      <Button
+                        variant="ghost"
+                        onClick={resetGst}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer border border-slate-850 hover:bg-slate-900"
+                      >
+                        Reset Config
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => copyToClipboard(`GST Split Summary:\nPre-Tax: ₹${gstResult.originalAmount.toLocaleString('en-IN')}\nGST Portion: ₹${gstResult.gstAmount.toLocaleString('en-IN')}\nTotal Gross: ₹${gstResult.totalAmount.toLocaleString('en-IN')}`)}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer ml-auto border border-slate-850 hover:bg-slate-900"
+                      >
+                        Copy Result
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => exportCSV('gst_calculator_results', ['Metric', 'Value'], [
+                          ['Pre-Tax Amount', gstResult.originalAmount.toString()],
+                          ['GST Rate (%)', gstRate.toString()],
+                          ['GST Amount', gstResult.gstAmount.toString()],
+                          ['CGST Amount', gstResult.cgst.toString()],
+                          ['SGST Amount', gstResult.sgst.toString()],
+                          ['Total Gross', gstResult.totalAmount.toString()]
+                        ])}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer border border-slate-850 hover:bg-slate-900"
+                      >
+                        Export CSV
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               </div>
@@ -382,9 +478,14 @@ export const Calculators: React.FC = () => {
                           type="number"
                           value={emiPrincipal}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmiPrincipal(Number(e.target.value))}
-                          className="pl-7 h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`pl-7 h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            emiPrincipal <= 0 ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
                       </div>
+                      {emiPrincipal <= 0 && (
+                        <p className="text-[10px] text-red-500 font-bold mt-1">Principal must be greater than 0</p>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
@@ -395,8 +496,13 @@ export const Calculators: React.FC = () => {
                           step="0.1"
                           value={emiRate}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmiRate(Number(e.target.value))}
-                          className="h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            emiRate <= 0 ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
+                        {emiRate <= 0 && (
+                          <p className="text-[10px] text-red-500 font-bold mt-1">Rate must be greater than 0</p>
+                        )}
                       </div>
                       <div className="space-y-2">
                         <Label className="text-xs font-bold text-slate-600 uppercase tracking-wide">Tenure (Months)</Label>
@@ -404,8 +510,13 @@ export const Calculators: React.FC = () => {
                           type="number"
                           value={emiTenure}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmiTenure(Number(e.target.value))}
-                          className="h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            emiTenure <= 0 ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
+                        {emiTenure <= 0 && (
+                          <p className="text-[10px] text-red-500 font-bold mt-1">Tenure must be at least 1 month</p>
+                        )}
                       </div>
                     </div>
                   </CardContent>
@@ -467,6 +578,38 @@ export const Calculators: React.FC = () => {
                         </div>
                       </div>
                     </div>
+
+                    {/* Actions Panel */}
+                    <div className="flex gap-2.5 pt-4 border-t border-slate-850">
+                      <Button
+                        variant="ghost"
+                        onClick={resetEmi}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer border border-slate-850 hover:bg-slate-900"
+                      >
+                        Reset Config
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => copyToClipboard(`EMI Summary:\nPrincipal: ₹${emiPrincipal.toLocaleString('en-IN')}\nMonthly EMI: ₹${emiResult.monthlyPayment.toLocaleString('en-IN')}\nTotal Interest: ₹${emiResult.totalInterest.toLocaleString('en-IN')}\nTotal Payment: ₹${emiResult.totalPayment.toLocaleString('en-IN')}`)}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer ml-auto border border-slate-850 hover:bg-slate-900"
+                      >
+                        Copy Result
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => exportCSV('emi_calculator_results', ['Metric', 'Value'], [
+                          ['Principal Loan Amount', emiPrincipal.toString()],
+                          ['Annual Interest Rate (%)', emiRate.toString()],
+                          ['Tenure (Months)', emiTenure.toString()],
+                          ['Monthly EMI Payment', emiResult.monthlyPayment.toString()],
+                          ['Total Interest Accrued', emiResult.totalInterest.toString()],
+                          ['Total Payment Value', emiResult.totalPayment.toString()]
+                        ])}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer border border-slate-850 hover:bg-slate-900"
+                      >
+                        Export CSV
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               </div>
@@ -497,9 +640,14 @@ export const Calculators: React.FC = () => {
                           type="number"
                           value={loanPrincipal}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLoanPrincipal(Number(e.target.value))}
-                          className="pl-7 h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`pl-7 h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            loanPrincipal <= 0 ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
                       </div>
+                      {loanPrincipal <= 0 && (
+                        <p className="text-[10px] text-red-500 font-bold mt-1">Principal must be greater than 0</p>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
@@ -510,8 +658,13 @@ export const Calculators: React.FC = () => {
                           step="0.1"
                           value={loanRate}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLoanRate(Number(e.target.value))}
-                          className="h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            loanRate <= 0 ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
+                        {loanRate <= 0 && (
+                          <p className="text-[10px] text-red-500 font-bold mt-1">Rate must be greater than 0</p>
+                        )}
                       </div>
                       <div className="space-y-2">
                         <Label className="text-xs font-bold text-slate-600 uppercase tracking-wide">Tenure (Months)</Label>
@@ -519,8 +672,13 @@ export const Calculators: React.FC = () => {
                           type="number"
                           value={loanTenure}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLoanTenure(Number(e.target.value))}
-                          className="h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            loanTenure <= 0 ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
+                        {loanTenure <= 0 && (
+                          <p className="text-[10px] text-red-500 font-bold mt-1">Tenure must be at least 1 month</p>
+                        )}
                       </div>
                     </div>
 
@@ -531,8 +689,13 @@ export const Calculators: React.FC = () => {
                         step="0.1"
                         value={loanProcessingFee}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLoanProcessingFee(Number(e.target.value))}
-                        className="h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                        className={`h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                          loanProcessingFee < 0 ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                        }`}
                       />
+                      {loanProcessingFee < 0 && (
+                        <p className="text-[10px] text-red-500 font-bold mt-1">Fee cannot be negative</p>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -578,6 +741,40 @@ export const Calculators: React.FC = () => {
                         <p className="text-xl font-black text-teal-450">{loanResult.effectiveAPR}%</p>
                       </div>
                     </div>
+
+                    {/* Actions Panel */}
+                    <div className="flex gap-2.5 pt-4 border-t border-slate-850">
+                      <Button
+                        variant="ghost"
+                        onClick={resetLoan}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer border border-slate-850 hover:bg-slate-900"
+                      >
+                        Reset Config
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => copyToClipboard(`Business Loan Summary:\nPrincipal: ₹${loanPrincipal.toLocaleString('en-IN')}\nMonthly EMI: ₹${loanResult.monthlyPayment.toLocaleString('en-IN')}\nEffective APR: ${loanResult.effectiveAPR}%\nTotal Repayment: ₹${loanResult.totalPayment.toLocaleString('en-IN')}`)}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer ml-auto border border-slate-850 hover:bg-slate-900"
+                      >
+                        Copy Result
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => exportCSV('business_loan_results', ['Metric', 'Value'], [
+                          ['Principal Loan capital', loanPrincipal.toString()],
+                          ['Annual Interest Rate (%)', loanRate.toString()],
+                          ['Tenure (Months)', loanTenure.toString()],
+                          ['Processing Fee (%)', loanProcessingFee.toString()],
+                          ['Monthly EMI Payment', loanResult.monthlyPayment.toString()],
+                          ['Processing Fee Paid', loanResult.processingFeeAmount.toString()],
+                          ['Effective APR (%)', loanResult.effectiveAPR.toString()],
+                          ['Total Repayment', loanResult.totalPayment.toString()]
+                        ])}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer border border-slate-850 hover:bg-slate-900"
+                      >
+                        Export CSV
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               </div>
@@ -608,9 +805,14 @@ export const Calculators: React.FC = () => {
                           type="number"
                           value={beFixedCosts}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setBeFixedCosts(Number(e.target.value))}
-                          className="pl-7 h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`pl-7 h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            beFixedCosts < 0 ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
                       </div>
+                      {beFixedCosts < 0 && (
+                        <p className="text-[10px] text-red-500 font-bold mt-1">Fixed costs cannot be negative</p>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
@@ -620,8 +822,13 @@ export const Calculators: React.FC = () => {
                           type="number"
                           value={beVariableCost}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setBeVariableCost(Number(e.target.value))}
-                          className="h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            beVariableCost < 0 || beVariableCost >= beSellingPrice ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
+                        {beVariableCost < 0 && (
+                          <p className="text-[10px] text-red-500 font-bold mt-1">Cost cannot be negative</p>
+                        )}
                       </div>
                       <div className="space-y-2">
                         <Label className="text-xs font-bold text-slate-600 uppercase tracking-wide">Selling Price / Unit</Label>
@@ -629,10 +836,18 @@ export const Calculators: React.FC = () => {
                           type="number"
                           value={beSellingPrice}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setBeSellingPrice(Number(e.target.value))}
-                          className="h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            beSellingPrice <= 0 || beVariableCost >= beSellingPrice ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
+                        {beSellingPrice <= 0 && (
+                          <p className="text-[10px] text-red-500 font-bold mt-1">Price must be greater than 0</p>
+                        )}
                       </div>
                     </div>
+                    {beVariableCost >= beSellingPrice && (
+                      <p className="text-[10px] text-red-500 font-bold mt-1 text-center">Variable cost must be less than selling price</p>
+                    )}
                   </CardContent>
                 </Card>
 
@@ -677,6 +892,39 @@ export const Calculators: React.FC = () => {
                         <p className="text-xl font-black text-teal-450">{beResult.contributionMarginRatio}%</p>
                       </div>
                     </div>
+
+                    {/* Actions Panel */}
+                    <div className="flex gap-2.5 pt-4 border-t border-slate-850">
+                      <Button
+                        variant="ghost"
+                        onClick={resetBreakeven}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer border border-slate-850 hover:bg-slate-900"
+                      >
+                        Reset Config
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => copyToClipboard(`Break-even Targets:\nBreak-even Units: ${beResult.breakevenUnits.toLocaleString()} Units\nBreak-even Revenue: ₹${beResult.breakevenRevenue.toLocaleString('en-IN')}\nContribution Margin: ${beResult.contributionMarginRatio}%`)}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer ml-auto border border-slate-850 hover:bg-slate-900"
+                      >
+                        Copy Result
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => exportCSV('breakeven_calculator_results', ['Metric', 'Value'], [
+                          ['Fixed Costs (Overhead)', beFixedCosts.toString()],
+                          ['Variable Cost Per Unit', beVariableCost.toString()],
+                          ['Selling Price Per Unit', beSellingPrice.toString()],
+                          ['Break-even Units Needed', beResult.breakevenUnits.toString()],
+                          ['Break-even Revenue Required', beResult.breakevenRevenue.toString()],
+                          ['Unit Contribution Margin', beResult.contributionMargin.toString()],
+                          ['Contribution Margin Ratio (%)', beResult.contributionMarginRatio.toString()]
+                        ])}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer border border-slate-850 hover:bg-slate-900"
+                      >
+                        Export CSV
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               </div>
@@ -707,9 +955,14 @@ export const Calculators: React.FC = () => {
                           type="number"
                           value={pmRevenue}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPmRevenue(Number(e.target.value))}
-                          className="pl-7 h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`pl-7 h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            pmRevenue <= 0 ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
                       </div>
+                      {pmRevenue <= 0 && (
+                        <p className="text-[10px] text-red-500 font-bold mt-1">Revenue must be greater than 0</p>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-3 gap-4">
@@ -719,8 +972,13 @@ export const Calculators: React.FC = () => {
                           type="number"
                           value={pmCogs}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPmCogs(Number(e.target.value))}
-                          className="h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            pmCogs < 0 ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
+                        {pmCogs < 0 && (
+                          <p className="text-[10px] text-red-500 font-bold mt-1">Cannot be negative</p>
+                        )}
                       </div>
                       <div className="space-y-2">
                         <Label className="text-xs font-bold text-slate-600 uppercase tracking-wide">OPEX</Label>
@@ -728,8 +986,13 @@ export const Calculators: React.FC = () => {
                           type="number"
                           value={pmOpex}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPmOpex(Number(e.target.value))}
-                          className="h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            pmOpex < 0 ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
+                        {pmOpex < 0 && (
+                          <p className="text-[10px] text-red-500 font-bold mt-1">Cannot be negative</p>
+                        )}
                       </div>
                       <div className="space-y-2">
                         <Label className="text-xs font-bold text-slate-600 uppercase tracking-wide">Tax &amp; Debt</Label>
@@ -737,8 +1000,13 @@ export const Calculators: React.FC = () => {
                           type="number"
                           value={pmInterestTax}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPmInterestTax(Number(e.target.value))}
-                          className="h-10 border-slate-200 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl"
+                          className={`h-10 text-xs focus-visible:ring-1 focus-visible:ring-teal-500 rounded-xl ${
+                            pmInterestTax < 0 ? 'border-red-500 focus-visible:ring-red-500' : 'border-slate-200'
+                          }`}
                         />
+                        {pmInterestTax < 0 && (
+                          <p className="text-[10px] text-red-500 font-bold mt-1">Cannot be negative</p>
+                        )}
                       </div>
                     </div>
                   </CardContent>
@@ -780,6 +1048,39 @@ export const Calculators: React.FC = () => {
                         <span className="text-[10px] text-slate-500 font-bold uppercase">Net Margin</span>
                         <p className="text-xl font-bold text-emerald-400">{pmResult.netMarginPercentage}%</p>
                       </div>
+                    </div>
+
+                    {/* Actions Panel */}
+                    <div className="flex gap-2.5 pt-4 border-t border-slate-850">
+                      <Button
+                        variant="ghost"
+                        onClick={resetProfitMargin}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer border border-slate-850 hover:bg-slate-900"
+                      >
+                        Reset Config
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => copyToClipboard(`Margin Analysis Summary:\nGross Revenue: ₹${pmRevenue.toLocaleString('en-IN')}\nGross Margin: ${pmResult.grossMarginPercentage}%\nOperating Margin: ${pmResult.operatingMarginPercentage}%\nNet Margin: ${pmResult.netMarginPercentage}%`)}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer ml-auto border border-slate-850 hover:bg-slate-900"
+                      >
+                        Copy Result
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => exportCSV('margin_analysis_results', ['Metric', 'Value'], [
+                          ['Gross Revenue', pmRevenue.toString()],
+                          ['Cost of Goods Sold (COGS)', pmCogs.toString()],
+                          ['Operating Expenses (OPEX)', pmOpex.toString()],
+                          ['Interest & Taxes paid', pmInterestTax.toString()],
+                          ['Gross Profit Percentage (%)', pmResult.grossMarginPercentage.toString()],
+                          ['Operating Profit Percentage (%)', pmResult.operatingMarginPercentage.toString()],
+                          ['Net Profit Percentage (%)', pmResult.netMarginPercentage.toString()]
+                        ])}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer border border-slate-850 hover:bg-slate-900"
+                      >
+                        Export CSV
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -929,6 +1230,44 @@ export const Calculators: React.FC = () => {
                         <span>Industry Avg: 1.8</span>
                         <span>Max Cap: 3.0</span>
                       </div>
+                    </div>
+
+                    {/* Actions Panel */}
+                    <div className="flex gap-2.5 pt-4 border-t border-slate-850">
+                      <Button
+                        variant="ghost"
+                        onClick={resetWorkingCapital}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer border border-slate-850 hover:bg-slate-900"
+                      >
+                        Reset Config
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => copyToClipboard(`Working Capital Summary:\nWorking Capital: ₹${wcResult.workingCapital.toLocaleString('en-IN')}\nCurrent Ratio: ${wcResult.currentRatio}\nAssets: ₹${(wcCash + wcReceivables + wcInventory + wcOtherAssets).toLocaleString('en-IN')}\nLiabilities: ₹${(wcPayables + wcAccruals + wcShortDebt + wcOtherLiab).toLocaleString('en-IN')}`)}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer ml-auto border border-slate-850 hover:bg-slate-900"
+                      >
+                        Copy Result
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => exportCSV('working_capital_results', ['Metric', 'Value'], [
+                          ['Cash & Bank Balance', wcCash.toString()],
+                          ['Accounts Receivables', wcReceivables.toString()],
+                          ['Inventory Value', wcInventory.toString()],
+                          ['Other Current Assets', wcOtherAssets.toString()],
+                          ['Accounts Payable', wcPayables.toString()],
+                          ['Accrued Expenses', wcAccruals.toString()],
+                          ['Short-term Debt Obligations', wcShortDebt.toString()],
+                          ['Other Liabilities Obligations', wcOtherLiab.toString()],
+                          ['Total Current Assets', (wcCash + wcReceivables + wcInventory + wcOtherAssets).toString()],
+                          ['Total Current Liabilities', (wcPayables + wcAccruals + wcShortDebt + wcOtherLiab).toString()],
+                          ['Net Working Capital', wcResult.workingCapital.toString()],
+                          ['Current Ratio Factor', wcResult.currentRatio.toString()]
+                        ])}
+                        className="h-9 px-3.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer border border-slate-850 hover:bg-slate-900"
+                      >
+                        Export CSV
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>

@@ -6,6 +6,35 @@ import { IconHelper } from '../common/IconHelper';
 import { Search, Menu, X, ChevronDown, Calendar, ArrowRight } from 'lucide-react';
 import { Button } from '../ui/button';
 
+const SERVICES_CATEGORIES = [
+  {
+    title: 'Corporate Finance',
+    description: 'Bespoke strategic planning, listings, and valuations',
+    services: [
+      { slug: 'financial-consulting', title: 'Financial Consulting', icon: 'TrendingUp', desc: 'Overhead audits & ledger planning' },
+      { slug: 'virtual-cfo', title: 'Virtual CFO Services', icon: 'Users', desc: 'Ongoing strategic financial leadership' },
+      { slug: 'ipo-advisory', title: 'IPO Advisory', icon: 'BarChart3', desc: 'Listing prospectus & compliance checks' }
+    ]
+  },
+  {
+    title: 'Compliance & Assurance',
+    description: 'Corporate filings, statutory audits, and ledgers',
+    services: [
+      { slug: 'tax-compliance', title: 'Tax & Compliance', icon: 'ShieldCheck', desc: 'R&D credits & international setups' },
+      { slug: 'audit-assurance', title: 'Audit & Assurance', icon: 'CheckSquare', desc: 'Independent statutory audits' },
+      { slug: 'accounting-bookkeeping', title: 'Accounting & Bookkeeping', icon: 'BookOpen', desc: 'Precise cloud general ledgers' }
+    ]
+  },
+  {
+    title: 'Entity Growth',
+    description: 'LLC registrations and fundraising data rooms',
+    services: [
+      { slug: 'fundraising-advisory', title: 'Fundraising & Strategy', icon: 'Award', desc: 'Pitch decks & dilution calculations' },
+      { slug: 'business-registration', title: 'Business Registration', icon: 'Briefcase', desc: 'LLC / Pvt Ltd setup' }
+    ]
+  }
+];
+
 export const Navbar: React.FC = () => {
   const { setIsOpen: setSearchOpen } = useSearch();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -86,16 +115,17 @@ export const Navbar: React.FC = () => {
 
           {/* Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center gap-1">
+
             {/* Services Dropdown Trigger */}
             <div
               onMouseEnter={handleServicesEnter}
               onMouseLeave={handleServicesLeave}
             >
               <button
-                className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-semibold transition ${
-                  activeDropdown === 'services' || location.pathname.startsWith('/services')
-                    ? 'text-teal-400'
-                    : 'text-slate-300 hover:text-white'
+                className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-semibold transition relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-0.5 after:bg-teal-400 after:rounded-full after:transition-all after:duration-300 ${
+                  location.pathname.startsWith('/services')
+                    ? 'text-teal-400 after:w-4'
+                    : 'text-slate-300 hover:text-white after:w-0 hover:after:w-4'
                 }`}
                 aria-expanded={activeDropdown === 'services'}
                 aria-haspopup="true"
@@ -115,10 +145,10 @@ export const Navbar: React.FC = () => {
               onMouseLeave={handleIndustriesLeave}
             >
               <button
-                className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-semibold transition ${
-                  activeDropdown === 'industries' || location.pathname === '/industries'
-                    ? 'text-teal-400'
-                    : 'text-slate-300 hover:text-white'
+                className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-semibold transition relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-0.5 after:bg-teal-400 after:rounded-full after:transition-all after:duration-300 ${
+                  location.pathname.startsWith('/industries')
+                    ? 'text-teal-400 after:w-4'
+                    : 'text-slate-300 hover:text-white after:w-0 hover:after:w-4'
                 }`}
                 aria-expanded={activeDropdown === 'industries'}
                 aria-haspopup="true"
@@ -134,8 +164,10 @@ export const Navbar: React.FC = () => {
 
             <Link
               to="/about"
-              className={`px-4 py-2 rounded-lg text-sm font-semibold transition relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-0.5 after:w-0 hover:after:w-4 after:bg-teal-400 after:rounded-full after:transition-all after:duration-300 ${
-                location.pathname === '/about' ? 'text-teal-400' : 'text-slate-300 hover:text-white'
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-0.5 after:bg-teal-400 after:rounded-full after:transition-all after:duration-300 ${
+                location.pathname === '/about'
+                  ? 'text-teal-400 after:w-4'
+                  : 'text-slate-300 hover:text-white after:w-0 hover:after:w-4'
               }`}
             >
               About
@@ -143,8 +175,10 @@ export const Navbar: React.FC = () => {
 
             <Link
               to="/resources"
-              className={`px-4 py-2 rounded-lg text-sm font-semibold transition relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-0.5 after:w-0 hover:after:w-4 after:bg-teal-400 after:rounded-full after:transition-all after:duration-300 ${
-                location.pathname === '/resources' ? 'text-teal-400' : 'text-slate-300 hover:text-white'
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-0.5 after:bg-teal-400 after:rounded-full after:transition-all after:duration-300 ${
+                location.pathname === '/resources'
+                  ? 'text-teal-400 after:w-4'
+                  : 'text-slate-300 hover:text-white after:w-0 hover:after:w-4'
               }`}
             >
               Resources
@@ -152,8 +186,10 @@ export const Navbar: React.FC = () => {
 
             <Link
               to="/calculators"
-              className={`px-4 py-2 rounded-lg text-sm font-semibold transition relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-0.5 after:w-0 hover:after:w-4 after:bg-teal-400 after:rounded-full after:transition-all after:duration-300 ${
-                location.pathname === '/calculators' ? 'text-teal-400' : 'text-slate-300 hover:text-white'
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-0.5 after:bg-teal-400 after:rounded-full after:transition-all after:duration-300 ${
+                location.pathname === '/calculators'
+                  ? 'text-teal-400 after:w-4'
+                  : 'text-slate-300 hover:text-white after:w-0 hover:after:w-4'
               }`}
             >
               Calculators
@@ -161,8 +197,10 @@ export const Navbar: React.FC = () => {
 
             <Link
               to="/portal"
-              className={`px-4 py-2 rounded-lg text-sm font-semibold transition relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-0.5 after:w-0 hover:after:w-4 after:bg-teal-400 after:rounded-full after:transition-all after:duration-300 ${
-                location.pathname === '/portal' ? 'text-teal-400' : 'text-slate-300 hover:text-white'
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-0.5 after:bg-teal-400 after:rounded-full after:transition-all after:duration-300 ${
+                location.pathname === '/portal'
+                  ? 'text-teal-400 after:w-4'
+                  : 'text-slate-300 hover:text-white after:w-0 hover:after:w-4'
               }`}
             >
               Portal
@@ -170,8 +208,10 @@ export const Navbar: React.FC = () => {
 
             <Link
               to="/contact"
-              className={`px-4 py-2 rounded-lg text-sm font-semibold transition relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-0.5 after:w-0 hover:after:w-4 after:bg-teal-400 after:rounded-full after:transition-all after:duration-300 ${
-                location.pathname === '/contact' ? 'text-teal-400' : 'text-slate-300 hover:text-white'
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-0.5 after:bg-teal-400 after:rounded-full after:transition-all after:duration-300 ${
+                location.pathname === '/contact'
+                  ? 'text-teal-400 after:w-4'
+                  : 'text-slate-300 hover:text-white after:w-0 hover:after:w-4'
               }`}
             >
               Contact
@@ -260,50 +300,47 @@ export const Navbar: React.FC = () => {
                 lg:grid-cols-[1fr_300px]
               "
             >
-              {/* ── Left: Service List (2-column grid) ── */}
+              {/* ── Left: Service Categories (3-column layout) ── */}
               <div>
-                <div className="flex items-center gap-2 mb-5">
-                  <div className="h-px flex-1 bg-gradient-to-r from-teal-500/40 to-transparent" />
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
-                    Advisory Services
-                  </span>
-                  <div className="h-px flex-1 bg-gradient-to-l from-teal-500/40 to-transparent" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-x-8 gap-y-1">
-                  {SERVICES.map((s) => (
-                    <Link
-                      key={s.id}
-                      to={`/services/${s.slug}`}
-                      className="
-                        flex items-start gap-3.5 p-3 rounded-xl
-                        border border-transparent
-                        hover:bg-slate-900/70 hover:border-slate-700/60
-                        transition-all duration-200
-                        group
-                      "
-                    >
-                      <div
-                        className="
-                          h-10 w-10 shrink-0
-                          bg-slate-800/80 text-teal-400
-                          rounded-lg flex items-center justify-center
-                          group-hover:bg-teal-500 group-hover:text-white
-                          transition-all duration-200
-                          ring-1 ring-slate-700/50 group-hover:ring-teal-500/30
-                        "
-                      >
-                        <IconHelper name={s.icon} className="h-[18px] w-[18px]" />
-                      </div>
-                      <div className="min-w-0 pt-0.5">
-                        <div className="text-[13px] font-semibold text-white group-hover:text-teal-400 transition-colors duration-200 leading-tight">
-                          {s.title}
-                        </div>
-                        <p className="text-[11px] text-slate-400 mt-1 leading-relaxed line-clamp-2">
-                          {s.shortDesc}
+                <div className="grid grid-cols-3 gap-6">
+                  {SERVICES_CATEGORIES.map((cat, catIdx) => (
+                    <div key={catIdx} className="space-y-4">
+                      <div>
+                        <span className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-teal-400 block border-b border-slate-800 pb-2">
+                          {cat.title}
+                        </span>
+                        <p className="text-[9px] text-slate-400 mt-1 leading-relaxed">
+                          {cat.description}
                         </p>
                       </div>
-                    </Link>
+
+                      <div className="space-y-1">
+                        {cat.services.map((s) => (
+                          <Link
+                            key={s.slug}
+                            to={`/services/${s.slug}`}
+                            className="
+                              flex items-start gap-2.5 p-2 rounded-xl
+                              border border-transparent
+                              hover:bg-slate-900/60 hover:border-slate-850
+                              transition-all duration-200 group
+                            "
+                          >
+                            <div className="h-8 w-8 bg-slate-900 text-teal-400 rounded-lg flex items-center justify-center group-hover:bg-teal-500 group-hover:text-slate-950 transition shrink-0 border border-slate-800">
+                              <IconHelper name={s.icon} className="h-4 w-4" />
+                            </div>
+                            <div className="min-w-0 pt-0.5">
+                              <span className="text-[11px] font-bold text-white group-hover:text-teal-400 transition-colors block leading-tight">
+                                {s.title}
+                              </span>
+                              <span className="text-[9px] text-slate-400 block mt-0.5 truncate leading-tight">
+                                {s.desc}
+                              </span>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
                   ))}
                 </div>
 

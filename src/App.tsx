@@ -7,6 +7,7 @@ import { AppRoutes } from './routes/AppRoutes';
 import { SearchModal } from './components/common/SearchModal';
 import { BookingModal } from './components/common/BookingModal';
 import { ScrollToTop } from './components/common/ScrollToTop';
+import { FloatingActions } from './components/common/FloatingActions';
 
 const App: React.FC = () => {
   return (
@@ -33,9 +34,10 @@ const App: React.FC = () => {
           {/* Footer Component */}
           <Footer />
 
-          {/* Global Modal dialogs */}
+          {/* Global Modal dialogs & Overlays */}
           <SearchModal />
           <BookingModal />
+          <FloatingActions />
         </div>
       </SearchProvider>
     </BrowserRouter>

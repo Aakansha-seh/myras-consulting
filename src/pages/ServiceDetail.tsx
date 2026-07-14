@@ -569,8 +569,28 @@ export const ServiceDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
+  const [activeSection, setActiveSection] = useState('overview');
 
   const service = SERVICES.find((s) => s.slug === slug);
+
+  React.useEffect(() => {
+    const handleScroll = () => {
+      const sections = ['overview', 'benefits', 'process', 'case-study', 'roi', 'faqs', 'related-services', 'cta'];
+      let current = 'overview';
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 220) {
+            current = id;
+          }
+        }
+      }
+      setActiveSection(current);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [slug]);
 
   if (!service) {
     return (
@@ -590,6 +610,33 @@ export const ServiceDetail: React.FC = () => {
     navigate(`${window.location.pathname}?book=true`);
   };
 
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      const offset = 100;
+      const bodyRect = document.body.getBoundingClientRect().top;
+      const elementRect = el.getBoundingClientRect().top;
+      const elementPosition = elementRect - bodyRect;
+      const offsetPosition = elementPosition - offset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+    }
+  };
+
+  const sidebarSections = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'benefits', label: 'Outcomes' },
+    { id: 'process', label: 'Lifecycle' },
+    ...(service.caseStudies && service.caseStudies.length > 0 ? [{ id: 'case-study', label: 'Case Studies' }] : []),
+    { id: 'roi', label: 'ROI Expectations' },
+    ...(service.faqs && service.faqs.length > 0 ? [{ id: 'faqs', label: 'FAQs' }] : []),
+    { id: 'related-services', label: 'Related Services' },
+    { id: 'cta', label: 'Action Proposal' }
+  ];
+
   return (
     <div className="bg-slate-50 min-h-screen">
       <SEOMetadata
@@ -597,67 +644,120 @@ export const ServiceDetail: React.FC = () => {
         description={service.shortDesc}
       />
 
-      {/* Reusable Service Hero Component */}
-      <ServiceHero
-        service={service}
-        openBooking={openBooking}
-      />
+      {/* Dynamic Service Hero (Overview ID inside) */}
+      <div id="overview">
+        <ServiceHero
+          service={service}
+          openBooking={openBooking}
+        />
+      </div>
 
-      {/* Reusable Benefits Grid Component */}
-      <BenefitsGrid benefits={service.benefits} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          
+          {/* Sticky Left Sidebar Navigation */}
+          <aside className="hidden lg:block lg:col-span-3 sticky top-28 space-y-4">
+            <div className="p-5 bg-white border border-slate-200/80 rounded-2xl shadow-xs">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-4">
+                Service Workspace
+              </span>
+              <nav className="space-y-1">
+                {sidebarSections.map((sec) => (
+                  <button
+                    key={sec.id}
+                    onClick={() => scrollToSection(sec.id)}
+                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-between cursor-pointer ${
+                      activeSection === sec.id
+                        ? 'bg-teal-500/10 text-teal-700'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    <span>{sec.label}</span>
+                    {activeSection === sec.id && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
+                    )}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </aside>
 
-      {/* Reusable Process Lifecycle Timeline Component */}
-      <LifecycleTimeline process={service.process} />
+          {/* Right Main Content */}
+          <div className="lg:col-span-9 space-y-6">
+            
+            {/* Outcomes & Benefits */}
+            <div id="benefits">
+              <BenefitsGrid benefits={service.benefits} />
+            </div>
 
-      {/* Reusable Case Study Component */}
-      {service.caseStudies && service.caseStudies.length > 0 && (
-        <CaseStudy caseStudies={service.caseStudies} />
-      )}
+            {/* Advisory Lifecycle */}
+            <div id="process">
+              <LifecycleTimeline process={service.process} />
+            </div>
 
-      {/* Reusable ROI Expectation Grid */}
-      <section className="py-28 bg-slate-50 border-b border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          <AnimatedSection className="text-center max-w-2xl mx-auto space-y-4">
-            <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">What Results Can You Expect?</h2>
-            <p className="text-sm text-slate-500 leading-relaxed">
-              Clear financial indicators engineered to protect working capital and optimize profitability.
-            </p>
-          </AnimatedSection>
+            {/* Case Studies */}
+            {service.caseStudies && service.caseStudies.length > 0 && (
+              <div id="case-study">
+                <CaseStudy caseStudies={service.caseStudies} />
+              </div>
+            )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {ROI_CARDS.map((card: { title: string; desc: string; metric: string }, idx: number) => (
-              <AnimatedSection key={idx} delay={idx * 0.05} className="h-full">
-                <div className="p-6 bg-white border border-slate-200/80 rounded-2xl flex flex-col justify-between h-full hover:border-teal-500/25 hover:shadow-lg transition-all duration-300">
-                  <div className="space-y-2">
-                    <h4 className="text-xs font-bold text-slate-900">{card.title}</h4>
-                    <p className="text-[11px] text-slate-500 leading-relaxed">{card.desc}</p>
+            {/* ROI Expectations */}
+            <div id="roi">
+              <section className="py-28 bg-white border border-slate-200/80 rounded-3xl shadow-sm">
+                <div className="max-w-4xl mx-auto px-6 lg:px-8 space-y-16">
+                  <AnimatedSection className="text-center max-w-2xl mx-auto space-y-4">
+                    <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">What Results Can You Expect?</h2>
+                    <p className="text-sm text-slate-500 leading-relaxed">
+                      Clear financial indicators engineered to protect working capital and optimize profitability.
+                    </p>
+                  </AnimatedSection>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {ROI_CARDS.map((card: { title: string; desc: string; metric: string }, idx: number) => (
+                      <AnimatedSection key={idx} delay={idx * 0.05} className="h-full">
+                        <div className="p-6 bg-slate-50 border border-slate-200/80 rounded-2xl flex flex-col justify-between h-full hover:border-teal-500/25 hover:shadow-lg transition-all duration-300">
+                          <div className="space-y-2">
+                            <h4 className="text-xs font-bold text-slate-900">{card.title}</h4>
+                            <p className="text-[11px] text-slate-500 leading-relaxed">{card.desc}</p>
+                          </div>
+                          <span className="text-[10px] font-bold text-teal-700 bg-teal-500/10 px-2.5 py-1 rounded-lg border border-teal-500/20 mt-4 self-start">
+                            {card.metric}
+                          </span>
+                        </div>
+                      </AnimatedSection>
+                    ))}
                   </div>
-                  <span className="text-[10px] font-bold text-teal-700 bg-teal-500/10 px-2.5 py-1 rounded-lg border border-teal-500/20 mt-4 self-start">
-                    {card.metric}
-                  </span>
                 </div>
-              </AnimatedSection>
-            ))}
+              </section>
+            </div>
+
+            {/* FAQs */}
+            {service.faqs && service.faqs.length > 0 && (
+              <div id="faqs">
+                <ServiceFAQ
+                  faqs={service.faqs}
+                  activeFaq={activeFaq}
+                  setActiveFaq={setActiveFaq}
+                />
+              </div>
+            )}
+
+            {/* Related Offerings */}
+            {relatedServicesData.length > 0 && (
+              <div id="related-services">
+                <RelatedServices relatedServices={relatedServicesData} />
+              </div>
+            )}
+
+            {/* CTA Retainer Proposal */}
+            <div id="cta">
+              <ServiceCTA openBooking={openBooking} navigate={navigate} />
+            </div>
+
           </div>
         </div>
-      </section>
-
-      {/* Reusable Service FAQ Component */}
-      {service.faqs && service.faqs.length > 0 && (
-        <ServiceFAQ
-          faqs={service.faqs}
-          activeFaq={activeFaq}
-          setActiveFaq={setActiveFaq}
-        />
-      )}
-
-      {/* Reusable Related Services Offerings Component */}
-      {relatedServicesData.length > 0 && (
-        <RelatedServices relatedServices={relatedServicesData} />
-      )}
-
-      {/* Reusable Footer CTA Block */}
-      <ServiceCTA openBooking={openBooking} navigate={navigate} />
+      </div>
 
     </div>
   );
